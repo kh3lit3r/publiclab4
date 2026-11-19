@@ -59,6 +59,8 @@ uint16_t ExtractData(uint16_t code) {
 
 }  // namespace
 
+BitBlock::BitBlock(std::size_t bit_size) : bit_size_(bit_size), bytes_((bit_size + 7) / 8, 0) {}
+
 uint16_t EncodeBlock(uint16_t data) {
     uint16_t code = SetDataBits(data);
     
