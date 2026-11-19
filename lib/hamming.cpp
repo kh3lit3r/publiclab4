@@ -61,6 +61,33 @@ uint16_t ExtractData(uint16_t code) {
 
 BitBlock::BitBlock(std::size_t bit_size) : bit_size_(bit_size), bytes_((bit_size + 7) / 8, 0) {}
 
+uint8_t BitBlock::GetBit(std::size_t pos) const {
+    if (pos >= bit_size_) return 0;
+    const std::size_t byte_idx = pos / 8;
+    const uint8_t bit_offset = static_cast<uint8_t>(pos % 8);
+    return static_cast<uint8_t>((bytes_[byte_idx] >> bit_offset) & 1u);
+}
+
+void BitBlock::SetBit(std::size_t pos, uint8_t bit) {
+    if (pos >= bit_size_) return;
+    const std::size_t byte_idx = pos / 8;
+    const uint8_t bit_offset = static_cast<uint8_t>(pos % 8);
+    const auto mask = static_cast<uint8_t>(1u << bit_offset);
+    if ((bit & 1u) != 0) {
+        bytes_[byte_idx] |= mask;
+    } else {
+        bytes_[byte_idx] &= static_cast<uint8_t>(~mask);
+    }
+}
+
+void BitBlock::FlipBit(std::size_t pos) {
+    if (pos >= bit_size_) return;
+    const std::size_t byte_idx = pos / 8;
+    const uint8_t bit_offset = static_cast<uint8_t>(pos % 8);
+    const auto mask = static_cast<uint8_t>(1u << bit_offset);
+    bytes_[byte_idx] ^= mask;
+}
+
 uint16_t EncodeBlock(uint16_t data) {
     uint16_t code = SetDataBits(data);
     
