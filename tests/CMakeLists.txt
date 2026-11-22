@@ -32,3 +32,32 @@ target_compile_definitions(
 
 include(GoogleTest)
 gtest_discover_tests(hamarc_tests)
+
+add_executable(
+    hamming_tests
+    test_hamming.cpp
+    ${CMAKE_SOURCE_DIR}/lib/hamming.cpp
+    ${CMAKE_SOURCE_DIR}/lib/hamming_stream.cpp
+)
+
+target_include_directories(
+    hamming_tests
+    PRIVATE
+        ${CMAKE_SOURCE_DIR}/lib
+)
+
+target_link_libraries(
+    hamming_tests
+    PRIVATE
+        GTest::gtest_main
+)
+
+if (NOT MSVC)
+    target_compile_options(
+        hamming_tests
+        PRIVATE
+            -Wall -Wextra -Wconversion -Wsign-conversion
+    )
+endif()
+
+gtest_discover_tests(hamming_tests)
