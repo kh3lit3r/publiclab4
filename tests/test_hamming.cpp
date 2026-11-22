@@ -5,6 +5,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <ios>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -86,25 +87,25 @@ TEST(HammingStreamTest, RoundTripAllSizes) {
 }
 
 TEST(HammingStreamTest, LargeStreamNoUint16Overflow) {
-    const std::size_t kSize = 70000;
-    const std::size_t kDataBits = 64;
+    const std::size_t size = 70000;
+    const std::size_t data_bits = 64;
 
-    std::vector<char> input(kSize);
-    for (std::size_t i = 0; i < kSize; ++i) {
+    std::vector<char> input(size);
+    for (std::size_t i = 0; i < size; ++i) {
         input[i] = static_cast<char>(i % 251);
     }
 
     std::stringstream ss(std::ios::in | std::ios::out | std::ios::binary);
 
-    HammingEncoder enc(ss, kDataBits);
+    HammingEncoder enc(ss, data_bits);
     enc.WriteBytes(input.data(), input.size());
     enc.Finish();
 
     const uint64_t encoded_bytes = enc.GetEncodedBytes();
     ASSERT_GT(encoded_bytes, 65535u);
 
-    std::vector<char> output(kSize, 0);
-    HammingDecoder dec(ss, encoded_bytes, kDataBits);
+    std::vector<char> output(size, 0);
+    HammingDecoder dec(ss, encoded_bytes, data_bits);
     ASSERT_TRUE(dec.ReadBytes(output.data(), output.size()));
     EXPECT_EQ(output, input);
 }

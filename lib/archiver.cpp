@@ -229,7 +229,7 @@ bool Archiver::Delete(const std::string& path, const std::vector<std::string>& f
         EntryHeader hdr;
         std::string filename;
         while (ok) {
-            const std::streampos start = in.tellg();
+            const auto start = in.tellg();
             const int st = ReadEntryMeta(in, hdr, filename);
             if (st <= 0) {
                 ok = (st == 0);

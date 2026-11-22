@@ -7,10 +7,10 @@
 
 namespace {
 
-enum class Mode { None, Create, List, Extract, Append, Delete, Concatenate };
+enum class Mode { kNone, kCreate, kList, kExtract, kAppend, kDelete, kConcatenate };
 
 struct Options {
-    Mode mode = Mode::None;
+    Mode mode = Mode::kNone;
     std::string archive_file;
     std::size_t data_bits = hamarc::Archiver::kDefaultDataBits;
     std::vector<std::string> files;
@@ -21,17 +21,17 @@ Options ParseArgs(int argc, char* argv[]) {
     for (int i = 1; i < argc; ++i) {
         const std::string arg = argv[i];
         if (arg == "-c" || arg == "--create") {
-            opts.mode = Mode::Create;
+            opts.mode = Mode::kCreate;
         } else if (arg == "-l" || arg == "--list") {
-            opts.mode = Mode::List;
+            opts.mode = Mode::kList;
         } else if (arg == "-x" || arg == "--extract") {
-            opts.mode = Mode::Extract;
+            opts.mode = Mode::kExtract;
         } else if (arg == "-a" || arg == "--append") {
-            opts.mode = Mode::Append;
+            opts.mode = Mode::kAppend;
         } else if (arg == "-d" || arg == "--delete") {
-            opts.mode = Mode::Delete;
+            opts.mode = Mode::kDelete;
         } else if (arg == "-A" || arg == "--concatenate") {
-            opts.mode = Mode::Concatenate;
+            opts.mode = Mode::kConcatenate;
         } else if (arg == "-f" && i + 1 < argc) {
             opts.archive_file = argv[++i];
         } else if (arg.rfind("--file=", 0) == 0) {
@@ -51,17 +51,17 @@ Options ParseArgs(int argc, char* argv[]) {
 bool RunCommand(const Options& opts) {
     hamarc::Archiver archiver;
     switch (opts.mode) {
-        case Mode::Create:
+        case Mode::kCreate:
             return archiver.Create(opts.archive_file, opts.files, opts.data_bits);
-        case Mode::List:
+        case Mode::kList:
             return archiver.List(opts.archive_file);
-        case Mode::Extract:
+        case Mode::kExtract:
             return archiver.Extract(opts.archive_file, opts.files);
-        case Mode::Append:
+        case Mode::kAppend:
             return archiver.Append(opts.archive_file, opts.files, opts.data_bits);
-        case Mode::Delete:
+        case Mode::kDelete:
             return archiver.Delete(opts.archive_file, opts.files);
-        case Mode::Concatenate:
+        case Mode::kConcatenate:
             if (opts.files.size() != 2) {
                 std::cerr << "Concatenate requires 2 input archives\n";
                 return false;
@@ -77,7 +77,7 @@ bool RunCommand(const Options& opts) {
 int main(int argc, char* argv[]) {
     const Options opts = ParseArgs(argc, argv);
 
-    if (opts.mode == Mode::None || opts.archive_file.empty()) {
+    if (opts.mode == Mode::kNone || opts.archive_file.empty()) {
         std::cerr << "Invalid arguments\n";
         return 1;
     }
